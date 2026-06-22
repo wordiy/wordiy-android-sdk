@@ -39,5 +39,6 @@ dependencies {
 
     testImplementation(libs.junit)
     testImplementation(libs.kotlinx.coroutines.test)
+    testImplementation(libs.mockito.core)
     // Phase 4 tests: testImplementation(libs.okhttp.mockwebserver)
 }

@@ -1,0 +1,161 @@
+public final class io/wordiy/sdk/Environment : java/lang/Enum {
+	public static final field DEVELOPMENT Lio/wordiy/sdk/Environment;
+	public static final field PRODUCTION Lio/wordiy/sdk/Environment;
+	public static final field STAGING Lio/wordiy/sdk/Environment;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public final fun getWireValue ()Ljava/lang/String;
+	public static fun valueOf (Ljava/lang/String;)Lio/wordiy/sdk/Environment;
+	public static fun values ()[Lio/wordiy/sdk/Environment;
+}
+
+public abstract interface class io/wordiy/sdk/OnChangeListener {
+	public abstract fun onTranslationsChanged ()V
+}
+
+public abstract interface class io/wordiy/sdk/ResultCallback {
+	public abstract fun onResult (Ljava/lang/Object;)V
+}
+
+public abstract interface class io/wordiy/sdk/UpdateStatus {
+}
+
+public final class io/wordiy/sdk/UpdateStatus$Checking : io/wordiy/sdk/UpdateStatus {
+	public static final field INSTANCE Lio/wordiy/sdk/UpdateStatus$Checking;
+	public fun equals (Ljava/lang/Object;)Z
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class io/wordiy/sdk/UpdateStatus$Downloading : io/wordiy/sdk/UpdateStatus {
+	public static final field INSTANCE Lio/wordiy/sdk/UpdateStatus$Downloading;
+	public fun equals (Ljava/lang/Object;)Z
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class io/wordiy/sdk/UpdateStatus$Failed : io/wordiy/sdk/UpdateStatus {
+	public fun <init> (Lio/wordiy/sdk/WordiyException;)V
+	public final fun component1 ()Lio/wordiy/sdk/WordiyException;
+	public final fun copy (Lio/wordiy/sdk/WordiyException;)Lio/wordiy/sdk/UpdateStatus$Failed;
+	public static synthetic fun copy$default (Lio/wordiy/sdk/UpdateStatus$Failed;Lio/wordiy/sdk/WordiyException;ILjava/lang/Object;)Lio/wordiy/sdk/UpdateStatus$Failed;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getError ()Lio/wordiy/sdk/WordiyException;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class io/wordiy/sdk/UpdateStatus$Installed : io/wordiy/sdk/UpdateStatus {
+	public fun <init> (Ljava/lang/String;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun copy (Ljava/lang/String;)Lio/wordiy/sdk/UpdateStatus$Installed;
+	public static synthetic fun copy$default (Lio/wordiy/sdk/UpdateStatus$Installed;Ljava/lang/String;ILjava/lang/Object;)Lio/wordiy/sdk/UpdateStatus$Installed;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getVersion ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class io/wordiy/sdk/UpdateStatus$UpToDate : io/wordiy/sdk/UpdateStatus {
+	public static final field INSTANCE Lio/wordiy/sdk/UpdateStatus$UpToDate;
+	public fun equals (Ljava/lang/Object;)Z
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class io/wordiy/sdk/Wordiy {
+	public static final field INSTANCE Lio/wordiy/sdk/Wordiy;
+	public final fun configure (Landroid/content/Context;Lio/wordiy/sdk/WordiyConfig;)V
+	public final fun getInstalledVersion ()Ljava/lang/String;
+	public final fun getReportedVersion ()Ljava/lang/String;
+	public final fun isConfigured ()Z
+}
+
+public final class io/wordiy/sdk/WordiyConfig {
+	public static final field Companion Lio/wordiy/sdk/WordiyConfig$Companion;
+	public synthetic fun <init> (Ljava/lang/String;Ljava/lang/String;Lio/wordiy/sdk/Environment;Ljava/lang/String;ZLkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun getApiKey ()Ljava/lang/String;
+	public final fun getCurrentVersion ()Ljava/lang/String;
+	public final fun getEnvironment ()Lio/wordiy/sdk/Environment;
+	public final fun getPersistLocaleSelection ()Z
+	public final fun getProjectId ()Ljava/lang/String;
+}
+
+public final class io/wordiy/sdk/WordiyConfig$Builder {
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;)V
+	public final fun build ()Lio/wordiy/sdk/WordiyConfig;
+	public final fun environment (Lio/wordiy/sdk/Environment;)Lio/wordiy/sdk/WordiyConfig$Builder;
+	public final fun persistLocaleSelection (Z)Lio/wordiy/sdk/WordiyConfig$Builder;
+	public final fun projectId (Ljava/lang/String;)Lio/wordiy/sdk/WordiyConfig$Builder;
+}
+
+public final class io/wordiy/sdk/WordiyConfig$Companion {
+	public final fun invoke (Ljava/lang/String;Ljava/lang/String;Lkotlin/jvm/functions/Function1;)Lio/wordiy/sdk/WordiyConfig;
+	public static synthetic fun invoke$default (Lio/wordiy/sdk/WordiyConfig$Companion;Ljava/lang/String;Ljava/lang/String;Lkotlin/jvm/functions/Function1;ILjava/lang/Object;)Lio/wordiy/sdk/WordiyConfig;
+}
+
+public abstract class io/wordiy/sdk/WordiyException : java/lang/Exception {
+	public synthetic fun <init> (Ljava/lang/String;Ljava/lang/Throwable;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public synthetic fun <init> (Ljava/lang/String;Ljava/lang/Throwable;Lkotlin/jvm/internal/DefaultConstructorMarker;)V
+}
+
+public final class io/wordiy/sdk/WordiyException$AlreadyUpdating : io/wordiy/sdk/WordiyException {
+	public static final field INSTANCE Lio/wordiy/sdk/WordiyException$AlreadyUpdating;
+	public fun equals (Ljava/lang/Object;)Z
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class io/wordiy/sdk/WordiyException$DownloadFailed : io/wordiy/sdk/WordiyException {
+	public fun <init> ()V
+	public fun <init> (Ljava/lang/Integer;)V
+	public synthetic fun <init> (Ljava/lang/Integer;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun getStatusCode ()Ljava/lang/Integer;
+}
+
+public final class io/wordiy/sdk/WordiyException$EmptyDownload : io/wordiy/sdk/WordiyException {
+	public static final field INSTANCE Lio/wordiy/sdk/WordiyException$EmptyDownload;
+	public fun equals (Ljava/lang/Object;)Z
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class io/wordiy/sdk/WordiyException$InvalidBundle : io/wordiy/sdk/WordiyException {
+	public static final field INSTANCE Lio/wordiy/sdk/WordiyException$InvalidBundle;
+	public fun equals (Ljava/lang/Object;)Z
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class io/wordiy/sdk/WordiyException$InvalidResponse : io/wordiy/sdk/WordiyException {
+	public static final field INSTANCE Lio/wordiy/sdk/WordiyException$InvalidResponse;
+	public fun equals (Ljava/lang/Object;)Z
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class io/wordiy/sdk/WordiyException$Io : io/wordiy/sdk/WordiyException {
+	public fun <init> (Ljava/lang/Throwable;)V
+}
+
+public final class io/wordiy/sdk/WordiyException$Network : io/wordiy/sdk/WordiyException {
+	public fun <init> (Ljava/lang/Throwable;)V
+}
+
+public final class io/wordiy/sdk/WordiyException$NotConfigured : io/wordiy/sdk/WordiyException {
+	public static final field INSTANCE Lio/wordiy/sdk/WordiyException$NotConfigured;
+	public fun equals (Ljava/lang/Object;)Z
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class io/wordiy/sdk/WordiyException$Server : io/wordiy/sdk/WordiyException {
+	public fun <init> (ILjava/lang/String;)V
+	public synthetic fun <init> (ILjava/lang/String;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun getServerMessage ()Ljava/lang/String;
+	public final fun getStatusCode ()I
+}
+
+public final class io/wordiy/sdk/WordiyException$UnzipFailed : io/wordiy/sdk/WordiyException {
+	public fun <init> (Ljava/lang/String;)V
+}
+
