@@ -32,14 +32,14 @@ kotlin {
 dependencies {
     implementation(libs.kotlinx.coroutines.core)
     implementation(libs.kotlinx.coroutines.android)
+    implementation(libs.okhttp)
 
     // Wired in later phases:
-    //   Phase 4 (networking):  implementation(libs.okhttp)
-    //   Phase 6 (ICU):         implementation(libs.i18n4k.core)
+    //   Phase 6 (ICU):  implementation(libs.i18n4k.core)
 
     testImplementation(libs.junit)
     testImplementation(libs.kotlinx.coroutines.test)
     testImplementation(libs.mockito.core)
     testImplementation(libs.json) // real org.json in JVM unit tests (Android supplies it at runtime)
-    // Phase 4 tests: testImplementation(libs.okhttp.mockwebserver)
+    testImplementation(libs.okhttp.mockwebserver)
 }
