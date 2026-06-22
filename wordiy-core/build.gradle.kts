@@ -40,5 +40,6 @@ dependencies {
     testImplementation(libs.junit)
     testImplementation(libs.kotlinx.coroutines.test)
     testImplementation(libs.mockito.core)
+    testImplementation(libs.json) // real org.json in JVM unit tests (Android supplies it at runtime)
     // Phase 4 tests: testImplementation(libs.okhttp.mockwebserver)
 }
