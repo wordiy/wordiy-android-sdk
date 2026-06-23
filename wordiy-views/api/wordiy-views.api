@@ -1,3 +1,8 @@
+public final class io/wordiy/views/RetranslateKt {
+	public static final fun retranslate (Lio/wordiy/sdk/Wordiy;Landroid/app/Activity;)V
+	public static final fun retranslate (Lio/wordiy/sdk/Wordiy;Landroid/view/View;)V
+}
+
 public final class io/wordiy/views/WrapKt {
 	public static final fun wrap (Lio/wordiy/sdk/Wordiy;Landroid/content/Context;)Landroid/content/Context;
 }

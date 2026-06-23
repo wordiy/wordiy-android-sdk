@@ -4,6 +4,7 @@ import android.content.Context
 import android.content.ContextWrapper
 import android.content.res.Configuration
 import android.content.res.Resources
+import android.view.LayoutInflater
 import io.wordiy.sdk.Wordiy
 
 /**
@@ -16,8 +17,22 @@ internal class WordiyContextWrapper private constructor(base: Context) : Context
     private val wordiyResources: Resources by lazy(LazyThreadSafetyMode.NONE) {
         WordiyResources(super.getResources())
     }
+    private var layoutInflater: LayoutInflater? = null
 
     override fun getResources(): Resources = wordiyResources
+
+    override fun getSystemService(name: String): Any? {
+        if (name == LAYOUT_INFLATER_SERVICE) {
+            layoutInflater?.let { return it }
+            val base = super.getSystemService(name) as? LayoutInflater ?: return null
+            val cloned = base.cloneInContext(this)
+            // Chain to whatever factory the cloned inflater already carries (e.g. AppCompat's).
+            cloned.factory2 = WordiyInflaterFactory(cloned.factory, cloned.factory2)
+            layoutInflater = cloned
+            return cloned
+        }
+        return super.getSystemService(name)
+    }
 
     companion object {
         /** Lenient + idempotent wrap. Returns [base] unchanged if not configured or already wrapped. */
