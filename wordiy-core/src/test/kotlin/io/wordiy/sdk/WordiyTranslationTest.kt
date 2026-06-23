@@ -6,6 +6,7 @@ import io.wordiy.sdk.internal.bundle.InstalledBundle
 import io.wordiy.sdk.internal.ota.CheckResponse
 import io.wordiy.sdk.internal.ota.OtaClient
 import io.wordiy.sdk.internal.ota.UpdateCoordinator
+import io.wordiy.sdk.internal.settings.Settings
 import io.wordiy.sdk.internal.translations.ResourceFallback
 import io.wordiy.sdk.internal.translations.TranslationRepository
 import io.wordiy.sdk.internal.bundle.ZipBundleExtractor
@@ -41,7 +42,8 @@ class WordiyTranslationTest {
             store = store,
             reportedVersion = { "1.0.0" },
         )
-        Wordiy.configureInternal(ctx, WordiyConfig("k", "1.0.0"), store, repo, fallback, noopCoordinator)
+        val settings = Settings(File(tmp.newFolder(), "settings.json"))
+        Wordiy.configureInternal(ctx, WordiyConfig("k", "1.0.0"), store, repo, fallback, settings, noopCoordinator)
     }
 
     @Test

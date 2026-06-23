@@ -7,9 +7,11 @@ import io.wordiy.sdk.internal.bundle.ZipBundleExtractor
 import io.wordiy.sdk.internal.maxVersion
 import io.wordiy.sdk.internal.ota.OkHttpOtaClient
 import io.wordiy.sdk.internal.ota.UpdateCoordinator
+import io.wordiy.sdk.internal.settings.Settings
 import io.wordiy.sdk.internal.translations.AndroidResourceFallback
 import io.wordiy.sdk.internal.translations.ResourceFallback
 import io.wordiy.sdk.internal.translations.TranslationRepository
+import java.util.concurrent.CopyOnWriteArrayList
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -37,6 +39,8 @@ object Wordiy {
     @Volatile private var coordinator: UpdateCoordinator? = null
     @Volatile private var repository: TranslationRepository? = null
     @Volatile private var resourceFallback: ResourceFallback? = null
+    @Volatile private var settings: Settings? = null
+    @Volatile private var selectedLocaleValue: Locale? = null
 
     private val sharedHttpClient by lazy { OkHttpClient() }
     private val statusFlow = MutableSharedFlow<UpdateStatus>(
@@ -44,6 +48,8 @@ object Wordiy {
         extraBufferCapacity = 8,
         onBufferOverflow = BufferOverflow.DROP_OLDEST,
     )
+    private val changesFlow = MutableSharedFlow<Unit>(extraBufferCapacity = 1, onBufferOverflow = BufferOverflow.DROP_OLDEST)
+    private val changeListeners = CopyOnWriteArrayList<OnChangeListener>()
     private val callbackScope by lazy { CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate) }
 
     /** True once [configure] has been called. */
@@ -55,8 +61,10 @@ object Wordiy {
      */
     fun configure(context: Context, config: WordiyConfig) {
         val appCtx = context.applicationContext
-        val bundleStore = BundleStore(File(appCtx.filesDir, BUNDLE_DIR))
+        val wordiyDir = File(appCtx.filesDir, BUNDLE_DIR)
+        val bundleStore = BundleStore(wordiyDir)
         val repo = TranslationRepository()
+        val settingsStore = Settings(File(wordiyDir, SETTINGS_FILE))
         val otaClient = OkHttpOtaClient(
             client = sharedHttpClient,
             apiKey = config.apiKey,
@@ -68,15 +76,19 @@ object Wordiy {
             store = bundleStore,
             repository = repo,
             resourceFallback = AndroidResourceFallback(appCtx),
+            settings = settingsStore,
             coordinator = UpdateCoordinator(
                 client = otaClient,
                 extractor = ZipBundleExtractor(),
                 store = bundleStore,
                 reportedVersion = { reportedVersion },
                 onStatus = { statusFlow.tryEmit(it) },
-                onInstalled = { repo.setActive(it) },
+                onInstalled = { repo.setActive(it); notifyTranslationsChanged() },
             ),
         )
+        if (config.persistLocaleSelection) {
+            selectedLocaleValue = settingsStore.readSelectedLocaleTag()?.let(Locale::forLanguageTag)
+        }
         repo.setActive(bundleStore.loadActive()) // serve the cached bundle immediately (offline)
     }
 
@@ -131,10 +143,55 @@ object Wordiy {
     /** Reactive OTA progress/result. */
     val updateStatus: Flow<UpdateStatus> get() = statusFlow.asSharedFlow()
 
+    // --- locale ---
+
+    /** The explicitly selected locale, or null when following the system locale. */
+    val selectedLocale: Locale? get() = selectedLocaleValue
+
+    /** The resolved active locale: [selectedLocale] if set, otherwise the system default. */
+    val currentLocale: Locale get() = selectedLocaleValue ?: Locale.getDefault()
+
+    /** Locales available in the active OTA bundle. */
+    fun availableLocales(): List<Locale> =
+        repository?.availableLocaleTags()?.map(Locale::forLanguageTag) ?: emptyList()
+
+    /**
+     * Sets the active locale (null = follow the system). Instant and offline — the whole bundle is
+     * resident, so no refetch. Emits on [changes] when the locale actually changes.
+     *
+     * @param persist remember the choice across launches (only when `persistLocaleSelection` is on).
+     */
+    fun setLocale(locale: Locale?, persist: Boolean = false) {
+        val changed = locale?.toLanguageTag() != selectedLocaleValue?.toLanguageTag()
+        selectedLocaleValue = locale
+        if (persist && config?.persistLocaleSelection == true) {
+            settings?.writeSelectedLocaleTag(locale?.toLanguageTag())
+        }
+        if (changed) notifyTranslationsChanged()
+    }
+
+    /** [setLocale] by language tag, e.g. `"ar"` or `"en-US"` (null = follow the system). */
+    fun setLocale(languageTag: String?, persist: Boolean = false) =
+        setLocale(languageTag?.let(Locale::forLanguageTag), persist)
+
+    // --- reactivity ---
+
+    /** Emits when the active translations change (OTA install or locale switch). Coalesced. */
+    val changes: Flow<Unit> get() = changesFlow.asSharedFlow()
+
+    /** Java-friendly equivalent of [changes]. */
+    fun addOnChangeListener(listener: OnChangeListener) { changeListeners.addIfAbsent(listener) }
+    fun removeOnChangeListener(listener: OnChangeListener) { changeListeners.remove(listener) }
+
+    private fun notifyTranslationsChanged() {
+        changesFlow.tryEmit(Unit)
+        changeListeners.forEach { it.onTranslationsChanged() }
+    }
+
     // --- internal ---
 
-    /** The locale used by argument-less [t] calls. Phase 7 will honor a user-selected locale. */
-    private fun currentLocaleTag(): String = Locale.getDefault().toLanguageTag()
+    /** The locale used by argument-less [t] calls: the selected locale, else the system default. */
+    private fun currentLocaleTag(): String = currentLocale.toLanguageTag()
 
     /** OTA bundle first, then the app's strings.xml; null if absent in both. Never throws. */
     private fun lookup(key: String, localeTag: String, args: Args): String? {
@@ -151,6 +208,7 @@ object Wordiy {
         store: BundleStore,
         repository: TranslationRepository,
         resourceFallback: ResourceFallback,
+        settings: Settings,
         coordinator: UpdateCoordinator,
     ) {
         this.appContext = context
@@ -158,6 +216,7 @@ object Wordiy {
         this.store = store
         this.repository = repository
         this.resourceFallback = resourceFallback
+        this.settings = settings
         this.coordinator = coordinator
     }
 
@@ -169,7 +228,11 @@ object Wordiy {
         coordinator = null
         repository = null
         resourceFallback = null
+        settings = null
+        selectedLocaleValue = null
+        changeListeners.clear()
     }
 
     private const val BUNDLE_DIR = "wordiy"
+    private const val SETTINGS_FILE = "settings.json"
 }
