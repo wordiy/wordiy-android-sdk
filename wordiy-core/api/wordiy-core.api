@@ -66,6 +66,9 @@ public final class io/wordiy/sdk/Wordiy {
 	public static final field INSTANCE Lio/wordiy/sdk/Wordiy;
 	public final fun addOnChangeListener (Lio/wordiy/sdk/OnChangeListener;)V
 	public final fun availableLocales ()Ljava/util/List;
+	public final fun bundlePlural (Ljava/lang/String;I[Ljava/lang/Object;)Ljava/lang/String;
+	public final fun bundleString (Ljava/lang/String;)Ljava/lang/String;
+	public final fun bundleString (Ljava/lang/String;[Ljava/lang/Object;)Ljava/lang/String;
 	public final fun checkForUpdates (Lio/wordiy/sdk/ResultCallback;)V
 	public final fun checkForUpdates (Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public final fun configure (Landroid/content/Context;Lio/wordiy/sdk/WordiyConfig;)V
@@ -77,6 +80,7 @@ public final class io/wordiy/sdk/Wordiy {
 	public final fun getUpdateStatus ()Lkotlinx/coroutines/flow/Flow;
 	public final fun isConfigured ()Z
 	public final fun removeOnChangeListener (Lio/wordiy/sdk/OnChangeListener;)V
+	public final fun resetForTesting ()V
 	public final fun setLocale (Ljava/lang/String;Z)V
 	public final fun setLocale (Ljava/util/Locale;Z)V
 	public static synthetic fun setLocale$default (Lio/wordiy/sdk/Wordiy;Ljava/lang/String;ZILjava/lang/Object;)V

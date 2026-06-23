@@ -1,0 +1,34 @@
+package io.wordiy.views
+
+import android.content.Context
+import android.content.ContextWrapper
+import android.content.res.Configuration
+import android.content.res.Resources
+import io.wordiy.sdk.Wordiy
+
+/**
+ * A [ContextWrapper] whose [getResources] returns a [WordiyResources] (OTA translations with bundled
+ * fallback). The base is configured for Wordiy's active locale, so non-OTA strings — and number/date
+ * formatting — follow the selected language too.
+ */
+internal class WordiyContextWrapper private constructor(base: Context) : ContextWrapper(base) {
+
+    private val wordiyResources: Resources by lazy(LazyThreadSafetyMode.NONE) {
+        WordiyResources(super.getResources())
+    }
+
+    override fun getResources(): Resources = wordiyResources
+
+    companion object {
+        /** Lenient + idempotent wrap. Returns [base] unchanged if not configured or already wrapped. */
+        fun wrap(base: Context): Context {
+            if (!Wordiy.isConfigured) return base
+            if (base is WordiyContextWrapper) return base
+            if (base.resources is WordiyResources) return base
+            val config = Configuration(base.resources.configuration).apply {
+                setLocale(Wordiy.currentLocale)
+            }
+            return WordiyContextWrapper(base.createConfigurationContext(config))
+        }
+    }
+}

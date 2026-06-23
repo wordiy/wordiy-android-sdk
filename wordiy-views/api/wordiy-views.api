@@ -1,0 +1,4 @@
+public final class io/wordiy/views/WrapKt {
+	public static final fun wrap (Lio/wordiy/sdk/Wordiy;Landroid/content/Context;)Landroid/content/Context;
+}
+

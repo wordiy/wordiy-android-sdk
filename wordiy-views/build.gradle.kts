@@ -17,6 +17,9 @@ android {
             isMinifyEnabled = false
         }
     }
+    testOptions {
+        unitTests.isIncludeAndroidResources = true
+    }
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
@@ -33,8 +36,8 @@ dependencies {
     api(project(":wordiy-core"))
 
     // AppCompat is provided by the host app (we only need it at compile time for Factory2 delegation).
-    // Wired in Phase 8:  compileOnly(libs.androidx.appcompat)
+    // Wired in Phase 9:  compileOnly(libs.androidx.appcompat)
 
     testImplementation(libs.junit)
-    // Phase 8 tests: testImplementation(libs.robolectric)
+    testImplementation(libs.robolectric)
 }

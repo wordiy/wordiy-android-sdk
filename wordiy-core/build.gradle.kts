@@ -35,6 +35,7 @@ dependencies {
     implementation(libs.okhttp)
     implementation(libs.i18n4k.core)
     implementation(libs.i18n4k.cldr.plural.rules)
+    compileOnly(libs.androidx.annotation) // @RestrictTo annotation only (not shipped)
 
     testImplementation(libs.junit)
     testImplementation(libs.kotlinx.coroutines.test)

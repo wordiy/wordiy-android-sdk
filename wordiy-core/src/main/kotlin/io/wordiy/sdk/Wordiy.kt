@@ -1,6 +1,7 @@
 package io.wordiy.sdk
 
 import android.content.Context
+import androidx.annotation.RestrictTo
 import io.wordiy.sdk.internal.Args
 import io.wordiy.sdk.internal.bundle.BundleStore
 import io.wordiy.sdk.internal.bundle.ZipBundleExtractor
@@ -188,6 +189,23 @@ object Wordiy {
         changeListeners.forEach { it.onTranslationsChanged() }
     }
 
+    // --- adapter bridge (for :wordiy-views / :wordiy-compose; not for app use) ---
+
+    /** Bundle-only lookup (no resource fallback). Returns null if absent in the OTA bundle. */
+    @RestrictTo(RestrictTo.Scope.LIBRARY_GROUP)
+    fun bundleString(key: String): String? =
+        repository?.bundleLookup(key, currentLocaleTag(), Args.None)
+
+    /** Bundle-only lookup with positional (`{0}`,`{1}`) arguments. */
+    @RestrictTo(RestrictTo.Scope.LIBRARY_GROUP)
+    fun bundleString(key: String, formatArgs: Array<out Any?>): String? =
+        repository?.bundleLookup(key, currentLocaleTag(), Args.Indexed(formatArgs.asList()))
+
+    /** Bundle-only plural lookup; binds the named `count` plus positional extras. */
+    @RestrictTo(RestrictTo.Scope.LIBRARY_GROUP)
+    fun bundlePlural(key: String, quantity: Int, formatArgs: Array<out Any?>): String? =
+        repository?.bundleLookup(key, currentLocaleTag(), Args.Plural(quantity, formatArgs.asList()))
+
     // --- internal ---
 
     /** The locale used by argument-less [t] calls: the selected locale, else the system default. */
@@ -221,7 +239,8 @@ object Wordiy {
     }
 
     /** Resets singleton state. Test-only (the object persists across tests). */
-    internal fun resetForTesting() {
+    @RestrictTo(RestrictTo.Scope.TESTS)
+    fun resetForTesting() {
         appContext = null
         config = null
         store = null
