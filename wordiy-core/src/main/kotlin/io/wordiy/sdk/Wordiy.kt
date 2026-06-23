@@ -1,11 +1,15 @@
 package io.wordiy.sdk
 
 import android.content.Context
+import io.wordiy.sdk.internal.Args
 import io.wordiy.sdk.internal.bundle.BundleStore
 import io.wordiy.sdk.internal.bundle.ZipBundleExtractor
 import io.wordiy.sdk.internal.maxVersion
 import io.wordiy.sdk.internal.ota.OkHttpOtaClient
 import io.wordiy.sdk.internal.ota.UpdateCoordinator
+import io.wordiy.sdk.internal.translations.AndroidResourceFallback
+import io.wordiy.sdk.internal.translations.ResourceFallback
+import io.wordiy.sdk.internal.translations.TranslationRepository
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -16,6 +20,7 @@ import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.launch
 import okhttp3.OkHttpClient
 import java.io.File
+import java.util.Locale
 
 /**
  * The Wordiy SDK entry point.
@@ -30,6 +35,8 @@ object Wordiy {
     @Volatile private var config: WordiyConfig? = null
     @Volatile private var store: BundleStore? = null
     @Volatile private var coordinator: UpdateCoordinator? = null
+    @Volatile private var repository: TranslationRepository? = null
+    @Volatile private var resourceFallback: ResourceFallback? = null
 
     private val sharedHttpClient by lazy { OkHttpClient() }
     private val statusFlow = MutableSharedFlow<UpdateStatus>(
@@ -49,6 +56,7 @@ object Wordiy {
     fun configure(context: Context, config: WordiyConfig) {
         val appCtx = context.applicationContext
         val bundleStore = BundleStore(File(appCtx.filesDir, BUNDLE_DIR))
+        val repo = TranslationRepository()
         val otaClient = OkHttpOtaClient(
             client = sharedHttpClient,
             apiKey = config.apiKey,
@@ -58,15 +66,36 @@ object Wordiy {
             context = appCtx,
             config = config,
             store = bundleStore,
+            repository = repo,
+            resourceFallback = AndroidResourceFallback(appCtx),
             coordinator = UpdateCoordinator(
                 client = otaClient,
                 extractor = ZipBundleExtractor(),
                 store = bundleStore,
                 reportedVersion = { reportedVersion },
                 onStatus = { statusFlow.tryEmit(it) },
+                onInstalled = { repo.setActive(it) },
             ),
         )
+        repo.setActive(bundleStore.loadActive()) // serve the cached bundle immediately (offline)
     }
+
+    /**
+     * Translates [key] for the current locale, returning the rendered string or null if absent in
+     * both the OTA bundle and the app's `strings.xml`. Synchronous, main-safe, and never throws.
+     */
+    fun t(key: String): String? = lookup(key, currentLocaleTag(), Args.None)
+
+    /** [t] with named ICU arguments, e.g. `t("greeting", mapOf("name" to "Sara"))`. */
+    fun t(key: String, args: Map<String, Any?>): String? = lookup(key, currentLocaleTag(), Args.Named(args))
+
+    /** [t] with named ICU arguments, e.g. `t("greeting", "name" to "Sara")`. */
+    fun t(key: String, vararg args: Pair<String, Any?>): String? =
+        lookup(key, currentLocaleTag(), Args.Named(args.toMap()))
+
+    /** [t] with an explicit locale (does not change the active locale). */
+    fun t(key: String, locale: Locale, args: Map<String, Any?> = emptyMap()): String? =
+        lookup(key, locale.toLanguageTag(), Args.Named(args))
 
     /** Version of the currently installed OTA bundle, or null if none is installed. */
     val installedVersion: String? get() = store?.installedVersion()
@@ -104,18 +133,31 @@ object Wordiy {
 
     // --- internal ---
 
+    /** The locale used by argument-less [t] calls. Phase 7 will honor a user-selected locale. */
+    private fun currentLocaleTag(): String = Locale.getDefault().toLanguageTag()
+
+    /** OTA bundle first, then the app's strings.xml; null if absent in both. Never throws. */
+    private fun lookup(key: String, localeTag: String, args: Args): String? {
+        val repo = repository ?: return null
+        return repo.bundleLookup(key, localeTag, args) ?: resourceFallback?.resolve(key, localeTag, args)
+    }
+
     internal fun requireConfig(): WordiyConfig = config ?: throw WordiyException.NotConfigured
 
-    /** Wiring seam shared by [configure] and tests (which inject a coordinator/store directly). */
+    /** Wiring seam shared by [configure] and tests (which inject collaborators directly). */
     internal fun configureInternal(
         context: Context,
         config: WordiyConfig,
         store: BundleStore,
+        repository: TranslationRepository,
+        resourceFallback: ResourceFallback,
         coordinator: UpdateCoordinator,
     ) {
         this.appContext = context
         this.config = config
         this.store = store
+        this.repository = repository
+        this.resourceFallback = resourceFallback
         this.coordinator = coordinator
     }
 
@@ -125,6 +167,8 @@ object Wordiy {
         config = null
         store = null
         coordinator = null
+        repository = null
+        resourceFallback = null
     }
 
     private const val BUNDLE_DIR = "wordiy"

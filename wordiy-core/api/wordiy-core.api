@@ -71,6 +71,11 @@ public final class io/wordiy/sdk/Wordiy {
 	public final fun getReportedVersion ()Ljava/lang/String;
 	public final fun getUpdateStatus ()Lkotlinx/coroutines/flow/Flow;
 	public final fun isConfigured ()Z
+	public final fun t (Ljava/lang/String;)Ljava/lang/String;
+	public final fun t (Ljava/lang/String;Ljava/util/Locale;Ljava/util/Map;)Ljava/lang/String;
+	public final fun t (Ljava/lang/String;Ljava/util/Map;)Ljava/lang/String;
+	public final fun t (Ljava/lang/String;[Lkotlin/Pair;)Ljava/lang/String;
+	public static synthetic fun t$default (Lio/wordiy/sdk/Wordiy;Ljava/lang/String;Ljava/util/Locale;Ljava/util/Map;ILjava/lang/Object;)Ljava/lang/String;
 }
 
 public final class io/wordiy/sdk/WordiyConfig {

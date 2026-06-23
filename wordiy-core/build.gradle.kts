@@ -33,9 +33,8 @@ dependencies {
     implementation(libs.kotlinx.coroutines.core)
     implementation(libs.kotlinx.coroutines.android)
     implementation(libs.okhttp)
-
-    // Wired in later phases:
-    //   Phase 6 (ICU):  implementation(libs.i18n4k.core)
+    implementation(libs.i18n4k.core)
+    implementation(libs.i18n4k.cldr.plural.rules)
 
     testImplementation(libs.junit)
     testImplementation(libs.kotlinx.coroutines.test)
