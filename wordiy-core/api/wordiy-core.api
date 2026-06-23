@@ -64,9 +64,12 @@ public final class io/wordiy/sdk/UpdateStatus$UpToDate : io/wordiy/sdk/UpdateSta
 
 public final class io/wordiy/sdk/Wordiy {
 	public static final field INSTANCE Lio/wordiy/sdk/Wordiy;
+	public final fun checkForUpdates (Lio/wordiy/sdk/ResultCallback;)V
+	public final fun checkForUpdates (Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public final fun configure (Landroid/content/Context;Lio/wordiy/sdk/WordiyConfig;)V
 	public final fun getInstalledVersion ()Ljava/lang/String;
 	public final fun getReportedVersion ()Ljava/lang/String;
+	public final fun getUpdateStatus ()Lkotlinx/coroutines/flow/Flow;
 	public final fun isConfigured ()Z
 }
 
