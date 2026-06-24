@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- OTA-managed (Tier 1) — baseline Arabic, "(built-in)" so the OTA override is visible. -->
+    <string name="home_title">مرحبًا (مدمج)</string>
+    <string name="home_subtitle">نص فرعي محلي من strings.xml</string>
+    <string name="home_cta">متابعة (مدمج)</string>
+
+    <!-- Demo chrome -->
+    <string name="action_check_updates">تحقق من التحديثات</string>
+    <string name="status_idle">اضغط «تحقق من التحديثات» لجلب أحدث الترجمات.</string>
+</resources>

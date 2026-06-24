@@ -9,6 +9,7 @@ i18n4k = "0.11.0"                  # ICU MessageFormat / CLDR plurals (wired in 
 appcompat = "1.7.0"               # AndroidX AppCompat (compileOnly in :wordiy-views, Phase 8)
 annotation = "1.8.1"              # androidx.annotation @RestrictTo (compileOnly; aligned via consistent resolution)
 material = "1.12.0"               # Material (demo only)
+lifecycle = "2.8.7"               # androidx.lifecycle (demo: lifecycleScope)
 junit = "4.13.2"
 mockwebserver = "4.12.0"          # OkHttp MockWebServer (Phase 4 tests)
 robolectric = "4.14"              # JVM Android tests (Phase 8)
@@ -30,6 +31,7 @@ i18n4k-cldr-plural-rules = { module = "de.comahe.i18n4k:i18n4k-cldr-plural-rules
 androidx-appcompat = { module = "androidx.appcompat:appcompat", version.ref = "appcompat" }
 androidx-annotation = { module = "androidx.annotation:annotation", version.ref = "annotation" }
 material = { module = "com.google.android.material:material", version.ref = "material" }
+androidx-lifecycle-runtime-ktx = { module = "androidx.lifecycle:lifecycle-runtime-ktx", version.ref = "lifecycle" }
 
 # test
 junit = { module = "junit:junit", version.ref = "junit" }

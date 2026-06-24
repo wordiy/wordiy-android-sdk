@@ -1,5 +1,15 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">Wordiy Demo</string>
-    <string name="demo.welcome.title">Welcome to Wordiy</string>
+
+    <!-- OTA-managed (Tier 1). Baseline values say "(built-in)" so the OTA override is visible. -->
+    <string name="home_title">Welcome (built-in)</string>
+    <string name="home_subtitle">Local subtitle from strings.xml</string>
+    <string name="home_cta">Continue (built-in)</string>
+
+    <!-- Demo chrome (not OTA-managed) -->
+    <string name="action_check_updates">Check for updates</string>
+    <string name="lang_english">English</string>
+    <string name="lang_arabic">العربية</string>
+    <string name="status_idle">Tap “Check for updates” to fetch the latest translations.</string>
 </resources>
