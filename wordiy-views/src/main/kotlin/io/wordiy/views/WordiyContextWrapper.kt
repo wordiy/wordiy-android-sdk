@@ -21,6 +21,15 @@ internal class WordiyContextWrapper private constructor(base: Context) : Context
 
     override fun getResources(): Resources = wordiyResources
 
+    /**
+     * Re-wrap any configuration context AppCompat derives from us. `AppCompatDelegate` applies its
+     * night-mode/locale overrides by calling [createConfigurationContext], which builds a *fresh*
+     * plain [Resources] and would otherwise drop our [WordiyResources]. Wrapping the result keeps
+     * `getString`/XML resolving OTA translations through the whole AppCompat context chain.
+     */
+    override fun createConfigurationContext(overrideConfiguration: Configuration): Context =
+        WordiyContextWrapper(super.createConfigurationContext(overrideConfiguration))
+
     override fun getSystemService(name: String): Any? {
         if (name == LAYOUT_INFLATER_SERVICE) {
             layoutInflater?.let { return it }

@@ -81,4 +81,23 @@ class WordiyViewsTest {
         configure()
         assertTrue(Wordiy.wrap(app).resources is WordiyResources)
     }
+
+    /**
+     * Regression: AppCompat's delegate applies its night-mode/locale config by calling
+     * [android.content.Context.createConfigurationContext] on the base we hand it. That derives a
+     * fresh plain Resources and would drop our [WordiyResources], so `getString` fell back to the
+     * bundled value. The wrapper must re-wrap configuration contexts so OTA survives the chain.
+     */
+    @Test
+    fun createConfigurationContext_keepsWordiyResources_andServesOta() {
+        seedBundle("en" to """{"ok":"Wordiy OK"}""")
+        configure()
+
+        val wrapped = Wordiy.wrap(app)
+        val derived = wrapped.createConfigurationContext(wrapped.resources.configuration)
+
+        assertTrue(derived.resources is WordiyResources)
+        assertEquals("Wordiy OK", derived.resources.getString(android.R.string.ok))
+        assertEquals("Wordiy OK", derived.getString(android.R.string.ok))
+    }
 }
