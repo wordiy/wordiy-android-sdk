@@ -1,31 +1,32 @@
 package io.wordiy.sdk.internal
 
 /**
- * Translation arguments by kind. Bridges the call site's argument shape to ICU placeholders:
- * - [Named] -> `{name}` (the explicit `t(key, "name" to v)` API)
- * - [Indexed] -> `{0}`, `{1}` (the Views `getString(id, args)` path)
- * - [Plural] -> `{count, plural, ...}` (count bound by name; extras numbered)
+ * Translation arguments by kind, mirroring the native Android call sites:
+ * - [None]    -> no substitution (plain `getString(id)` / `t(key)`)
+ * - [Indexed] -> positional printf args (`getString(id, a, b)` / `t(key, a, b)`)
+ * - [Plural]  -> a CLDR count for category selection plus positional printf args
+ *               (`getQuantityString(id, n, args)` / `tPlural(key, n, args)`)
+ *
+ * Values are printf-style (`%s`, `%1$s`, `%d`), formatted with `String.format`. There are no named
+ * placeholders — native `getString`/`getQuantityString` pass arguments positionally, so the OTA
+ * format is positional too (see the Android export decision).
  */
 internal sealed interface Args {
     data object None : Args
-    data class Named(val map: Map<String, Any?>) : Args
     data class Indexed(val list: List<Any?>) : Args
     data class Plural(val count: Int, val extra: List<Any?> = emptyList()) : Args
 
-    /** Flattens to a `name -> value` map usable by i18n4k's MessageParametersMap (nulls dropped). */
-    fun toParameterMap(): Map<String, Any> = when (this) {
-        is None -> emptyMap()
-        is Named -> map.filterValuesNotNull()
-        is Indexed -> list.toIndexedMap()
-        is Plural -> (mapOf<String, Any?>("count" to count) + extra.toIndexedNamedPairs()).filterValuesNotNull()
+    /**
+     * The positional arguments passed to `String.format`. For [Plural] this is [Plural.extra] only —
+     * the count is used for category selection, not auto-injected, exactly as Android requires the
+     * caller to pass it explicitly (`getQuantityString(id, n, n)`).
+     */
+    fun formatArgs(): List<Any?> = when (this) {
+        None -> emptyList()
+        is Indexed -> list
+        is Plural -> extra
     }
+
+    /** The plural count for CLDR category selection, or null when this is not a plural lookup. */
+    fun pluralCount(): Int? = (this as? Plural)?.count
 }
-
-private fun Map<String, Any?>.filterValuesNotNull(): Map<String, Any> =
-    buildMap { this@filterValuesNotNull.forEach { (k, v) -> if (v != null) put(k, v) } }
-
-private fun List<Any?>.toIndexedMap(): Map<String, Any> =
-    buildMap { this@toIndexedMap.forEachIndexed { i, v -> if (v != null) put(i.toString(), v) } }
-
-private fun List<Any?>.toIndexedNamedPairs(): List<Pair<String, Any?>> =
-    mapIndexed { i, v -> i.toString() to v }

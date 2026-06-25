@@ -3,7 +3,6 @@ package io.wordiy.sdk.internal.translations
 import io.wordiy.sdk.internal.Args
 import io.wordiy.sdk.internal.bundle.InstalledBundle
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Rule
 import org.junit.Test
@@ -30,31 +29,39 @@ class TranslationRepositoryTest {
     }
 
     @Test
-    fun namedArgument_isInterpolated() {
-        val repo = repoWith("en" to """{"greeting":"Hello, {name}"}""")
-        assertEquals("Hello, Sara", repo.bundleLookup("greeting", "en", Args.Named(mapOf("name" to "Sara"))))
+    fun positionalArguments_areFormatted() {
+        // printf positional args, exactly as native getString(id, a, b) supplies them.
+        val repo = repoWith("en" to """{"greeting":"Hello, %s! Welcome back %s"}""")
+        assertEquals(
+            "Hello, Sara! Welcome back Ahmad",
+            repo.bundleLookup("greeting", "en", Args.Indexed(listOf("Sara", "Ahmad"))),
+        )
     }
 
     @Test
     fun englishPlural_selectsCldrCategory() {
-        // Count is referenced as {count}; i18n4k does not support the ICU `#` shorthand.
-        val repo = repoWith(
-            "en" to """{"items":"{count, plural, one {{count} item} other {{count} items}}"}""",
-        )
-        assertEquals("1 item", repo.bundleLookup("items", "en", Args.Plural(1)))
-        assertEquals("5 items", repo.bundleLookup("items", "en", Args.Plural(5)))
+        val repo = repoWith("en" to """{"items":{"one":"%d item","other":"%d items"}}""")
+        assertEquals("1 item", repo.bundleLookup("items", "en", Args.Plural(1, listOf(1))))
+        assertEquals("5 items", repo.bundleLookup("items", "en", Args.Plural(5, listOf(5))))
     }
 
     @Test
     fun arabicPlural_selectsRicherCldrCategories() {
         val repo = repoWith(
-            "ar" to """{"items":"{count, plural, zero {صفر} one {واحد} two {اثنان} few {قليل} many {كثير} other {آخر}}"}""",
+            "ar" to """{"items":{"zero":"صفر","one":"واحد","two":"اثنان","few":"قليل","many":"كثير","other":"آخر"}}""",
         )
         assertEquals("صفر", repo.bundleLookup("items", "ar", Args.Plural(0)))
         assertEquals("واحد", repo.bundleLookup("items", "ar", Args.Plural(1)))
         assertEquals("اثنان", repo.bundleLookup("items", "ar", Args.Plural(2)))
         assertEquals("قليل", repo.bundleLookup("items", "ar", Args.Plural(3)))  // few: 3-10
         assertEquals("كثير", repo.bundleLookup("items", "ar", Args.Plural(11))) // many: 11-99
+    }
+
+    @Test
+    fun plural_missingSelectedCategory_fallsBackToOther() {
+        // English bundle ships only one/other; a count selecting another category uses "other".
+        val repo = repoWith("en" to """{"items":{"one":"%d item","other":"%d items"}}""")
+        assertEquals("0 items", repo.bundleLookup("items", "en", Args.Plural(0, listOf(0))))
     }
 
     @Test
@@ -70,19 +77,14 @@ class TranslationRepositoryTest {
     }
 
     @Test
-    fun malformedIcu_neverThrows_andReturnsBestEffort() {
-        val raw = "{count, plural, one {oops" // unterminated ICU
-        val repo = repoWith("en" to JSONObjectOf("broken" to raw))
-        // i18n4k is lenient (best-effort, no exception); the contract is "never throws".
-        assertNotNull(repo.bundleLookup("broken", "en", Args.Plural(1)))
+    fun malformedFormat_neverThrows_returnsRawPattern() {
+        // %d with a String arg would make String.format throw; the contract is "never throws".
+        val repo = repoWith("en" to """{"broken":"%d items"}""")
+        assertEquals("%d items", repo.bundleLookup("broken", "en", Args.Indexed(listOf("x"))))
     }
 
     @Test
     fun noActiveBundle_returnsNull() {
         assertNull(TranslationRepository().bundleLookup("welcome", "en", Args.None))
     }
-
-    // Minimal JSON builder that escapes the value (avoids hand-escaping ICU braces in test strings).
-    private fun JSONObjectOf(pair: Pair<String, String>): String =
-        org.json.JSONObject().put(pair.first, pair.second).toString()
 }

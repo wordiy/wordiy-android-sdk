@@ -86,10 +86,9 @@ public final class io/wordiy/sdk/Wordiy {
 	public static synthetic fun setLocale$default (Lio/wordiy/sdk/Wordiy;Ljava/lang/String;ZILjava/lang/Object;)V
 	public static synthetic fun setLocale$default (Lio/wordiy/sdk/Wordiy;Ljava/util/Locale;ZILjava/lang/Object;)V
 	public final fun t (Ljava/lang/String;)Ljava/lang/String;
-	public final fun t (Ljava/lang/String;Ljava/util/Locale;Ljava/util/Map;)Ljava/lang/String;
-	public final fun t (Ljava/lang/String;Ljava/util/Map;)Ljava/lang/String;
-	public final fun t (Ljava/lang/String;[Lkotlin/Pair;)Ljava/lang/String;
-	public static synthetic fun t$default (Lio/wordiy/sdk/Wordiy;Ljava/lang/String;Ljava/util/Locale;Ljava/util/Map;ILjava/lang/Object;)Ljava/lang/String;
+	public final fun t (Ljava/lang/String;Ljava/util/Locale;[Ljava/lang/Object;)Ljava/lang/String;
+	public final fun t (Ljava/lang/String;[Ljava/lang/Object;)Ljava/lang/String;
+	public final fun tPlural (Ljava/lang/String;I[Ljava/lang/Object;)Ljava/lang/String;
 }
 
 public final class io/wordiy/sdk/WordiyConfig {

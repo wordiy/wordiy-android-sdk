@@ -99,16 +99,25 @@ object Wordiy {
      */
     fun t(key: String): String? = lookup(key, currentLocaleTag(), Args.None)
 
-    /** [t] with named ICU arguments, e.g. `t("greeting", mapOf("name" to "Sara"))`. */
-    fun t(key: String, args: Map<String, Any?>): String? = lookup(key, currentLocaleTag(), Args.Named(args))
+    /** [t] with positional printf arguments, e.g. `t("greeting", "Sara")` for `"Hello, %s"`. */
+    fun t(key: String, vararg formatArgs: Any?): String? =
+        lookup(key, currentLocaleTag(), Args.Indexed(formatArgs.asList()))
 
-    /** [t] with named ICU arguments, e.g. `t("greeting", "name" to "Sara")`. */
-    fun t(key: String, vararg args: Pair<String, Any?>): String? =
-        lookup(key, currentLocaleTag(), Args.Named(args.toMap()))
+    /** [t] with an explicit locale and positional printf arguments (does not change the active locale). */
+    fun t(key: String, locale: Locale, vararg formatArgs: Any?): String? =
+        lookup(
+            key,
+            locale.toLanguageTag(),
+            if (formatArgs.isEmpty()) Args.None else Args.Indexed(formatArgs.asList()),
+        )
 
-    /** [t] with an explicit locale (does not change the active locale). */
-    fun t(key: String, locale: Locale, args: Map<String, Any?> = emptyMap()): String? =
-        lookup(key, locale.toLanguageTag(), Args.Named(args))
+    /**
+     * Plural translation: selects the CLDR category for [quantity] in the current locale and formats
+     * the chosen variant with [formatArgs]. As with Android's `getQuantityString`, pass the count in
+     * [formatArgs] too if the pattern interpolates it (e.g. `tPlural("cart_item_count", n, n)`).
+     */
+    fun tPlural(key: String, quantity: Int, vararg formatArgs: Any?): String? =
+        lookup(key, currentLocaleTag(), Args.Plural(quantity, formatArgs.asList()))
 
     /** Version of the currently installed OTA bundle, or null if none is installed. */
     val installedVersion: String? get() = store?.installedVersion()
