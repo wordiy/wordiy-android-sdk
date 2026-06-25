@@ -22,6 +22,23 @@
         android:layout_marginTop="8dp"
         android:textSize="16sp" />
 
+    <!-- home_greeting: variable, zero-touch getString(R.string.home_greeting, name) -->
+    <TextView
+        android:id="@+id/greeting"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="8dp"
+        android:textSize="16sp" />
+
+    <!-- same key via the advanced Wordiy.t(key, arg) API (Tier 2) -->
+    <TextView
+        android:id="@+id/greeting_advanced"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="2dp"
+        android:textColor="?android:attr/textColorSecondary"
+        android:textSize="13sp" />
+
     <!-- home_cta: resolved zero-touch via XML @string -->
     <Button
         android:id="@+id/cta"
@@ -29,6 +46,37 @@
         android:layout_height="wrap_content"
         android:layout_marginTop="24dp"
         android:text="@string/home_cta" />
+
+    <!-- cart_item_count: plural, zero-touch getQuantityString(R.plurals.cart_item_count, n, n).
+         Step the count to watch CLDR categories change (esp. Arabic: zero/one/two/few/many/other). -->
+    <LinearLayout
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="24dp"
+        android:gravity="center_vertical"
+        android:orientation="horizontal">
+
+        <Button
+            android:id="@+id/btn_minus"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:minWidth="48dp"
+            android:text="@string/cart_decrement" />
+
+        <TextView
+            android:id="@+id/cart_count"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginHorizontal="16dp"
+            android:textSize="16sp" />
+
+        <Button
+            android:id="@+id/btn_plus"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:minWidth="48dp"
+            android:text="@string/cart_increment" />
+    </LinearLayout>
 
     <View
         android:layout_width="match_parent"

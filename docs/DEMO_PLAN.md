@@ -15,6 +15,12 @@ teams that want dynamic/dashboard-driven keys.
 This is also the **Phase 10 verification gate**: the on-device proof of things unit/Robolectric tests
 can't cover (real OTA round-trip, AppCompat factory delegation, offline, live RTL switch).
 
+> **Status (2026-06-24): Tier 1 DONE and validated on emulator** — cold start, en⇄ar switch (RTL),
+> and cold restart all serve OTA. A real AppCompat bug was found and fixed (the delegate's
+> `createConfigurationContext` dropped our `WordiyResources`; the wrapper now re-wraps it). The
+> placeholder format is now settled: **printf with explicit indices (`%1$s`/`%1$d`) for variables, CLDR category-map for plurals —
+> no ICU** (matches the Android exports of both Lokalise and Tolgee). Tiers 2–3 below reflect that.
+
 ## Integration footprint (the entire thing the demo shows you add)
 
 ```kotlin
@@ -36,16 +42,16 @@ That's it. Everything below "just works" on top of those lines.
 - `home_title` — plain string in XML: `android:text="@string/home_title"`
 - `home_subtitle` — plain string in code: `getString(R.string.home_subtitle)`
 - `home_greeting` — **variable**, native Android: `getString(R.string.home_greeting, userName)`
-  (baseline `strings.xml` uses `%1$s`; the OTA value uses ICU `{0}` — both render "Hello, Sami!")
+  (baseline `strings.xml` and the OTA value both use printf `%1$s` — identical `String.format`, zero conversion)
 - `home_cta` — a Button label via XML
 
 **Tier 2 — advanced, opt-in `Wordiy.t()` (one labeled example + a code comment):**
-- The same greeting rendered programmatically: `Wordiy.t("home_greeting", "name" to userName)`
-  shown under an "Advanced API" label, to demonstrate the key-first option (useful for dynamic keys,
-  non-resource strings, or pure-logic layers). A code comment explains when you'd reach for it.
+- The same greeting rendered programmatically: `Wordiy.t("home_greeting", userName)` (positional args,
+  same printf value) shown under an "Advanced API" label, to demonstrate the key-first option (useful
+  for dynamic keys, non-resource strings, or pure-logic layers). A code comment explains when to reach for it.
 
-**Tier 3 — plurals (deferred):** `cart_item_count` via `getQuantityString(R.plurals.cart_item_count, n)`
-— wired in the layout/code but inactive until the backend exports `{count}` plurals. Clearly marked
+**Tier 3 — plurals (deferred):** `cart_item_count` via `getQuantityString(R.plurals.cart_item_count, n, n)`
+— wired in the layout/code but inactive until the backend exports plural **category maps**. Clearly marked
 "coming when the backend plural export lands."
 
 **Controls (prove the OTA + locale behavior):**
@@ -67,9 +73,9 @@ are meaningful, scoped, and valid Android resource names (underscores; no hyphen
 
 - `home_title` (plain)
 - `home_subtitle` (plain)
-- `home_greeting` (variable: baseline `%1$s`, OTA `{0}`)
+- `home_greeting` (variable: printf `%1$s` in both baseline and OTA)
 - `home_cta` (button)
-- `cart_item_count` (plural: OTA `{count, plural, one {{count} item} other {{count} items}}`, deferred)
+- `cart_item_count` (plural: OTA category map `{"one":"%1$d item","other":"%1$d items"}`, deferred)
 
 ## Tier 1 — concrete values (baseline vs OTA)
 
@@ -82,7 +88,7 @@ English:
 |---|---|---|
 | home_title | Welcome (built-in) | Welcome to Wordiy |
 | home_subtitle | Local subtitle from strings.xml | Translations delivered over the air |
-| home_greeting | Hi %1$s (built-in) | Hello, {0}! Welcome back |
+| home_greeting | Hi %1$s (built-in) | Hello, %1$s! Welcome back |
 | home_cta | Continue (built-in) | Get started |
 
 Arabic:
@@ -91,22 +97,26 @@ Arabic:
 |---|---|---|
 | home_title | مرحبًا (مدمج) | أهلاً بك في وردي |
 | home_subtitle | نص فرعي محلي | ترجمات تصل عبر الهواء |
-| home_greeting | أهلاً %1$s (مدمج) | مرحبًا {0}! يسعدنا عودتك |
+| home_greeting | أهلاً %1$s (مدمج) | مرحبًا %1$s! يسعدنا عودتك |
 | home_cta | متابعة (مدمج) | ابدأ الآن |
 
-The variable syntax differs by source on purpose: baseline uses Android `%1$s`; OTA uses ICU `{0}`.
-Both render via `getString(R.string.home_greeting, name)`.
+The variable uses printf with explicit positional indices (`%1$s`) in both baseline and OTA; the SDK
+formats via `String.format`, identical to native `getString(R.string.home_greeting, name)` — no conversion.
 
 OTA bundle files to publish (project behind the demo Api-Key):
 
 en.json
 ```json
-{ "home_title": "Welcome to Wordiy", "home_subtitle": "Translations delivered over the air", "home_greeting": "Hello, {0}! Welcome back", "home_cta": "Get started" }
+{ "home_title": "Welcome to Wordiy", "home_subtitle": "Translations delivered over the air", "home_greeting": "Hello, %1$s! Welcome back", "home_cta": "Get started" }
 ```
 ar.json
 ```json
-{ "home_title": "أهلاً بك في وردي", "home_subtitle": "ترجمات تصل عبر الهواء", "home_greeting": "مرحبًا {0}! يسعدنا عودتك", "home_cta": "ابدأ الآن" }
+{ "home_title": "أهلاً بك في وردي", "home_subtitle": "ترجمات تصل عبر الهواء", "home_greeting": "مرحبًا %1$s! يسعدنا عودتك", "home_cta": "ابدأ الآن" }
 ```
+
+When plurals (Tier 3) land, `cart_item_count` is a **category-map object** per locale, e.g.
+en: `"cart_item_count": {"one":"%1$d item","other":"%1$d items"}`;
+ar: `"cart_item_count": {"zero":"…","one":"…","two":"…","few":"…","many":"…","other":"…"}`.
 
 (`app_name` is baseline-only — the launcher label, not OTA-overridable.)
 
@@ -130,26 +140,31 @@ ar.json
 
 1. **Re-publish the staging bundle** for the project behind the demo Api-Key with the unified key set
    above, in `en` and `ar`.
-2. Parameterized strings exported with **numbered** ICU placeholders (`{0}`), plurals with
-   `{count, plural, …}` using `{count}` (the two known exporter fixes).
+2. **Android export format (no ICU):** variables as printf with explicit positional indices (`%1$s`, `%1$d`); plurals as a
+   CLDR **category-map object** per key (`{"one":"%1$d item","other":"%1$d items"}`, full
+   `zero/one/two/few/many/other` set where the locale needs it). Plain strings unchanged. Flat
+   per-locale JSON, one file per locale, no `type` field. (This is the consolidated backend ticket.)
 3. Plurals can be added to the demo once that export is live.
 
-## iOS unification (fix the iOS demo to match)
+## iOS unification (key names only — iOS is a separate SDK + exporter)
 
+iOS is a **decoupled** SDK with its **own exporter and bundle format** — it does NOT share the Android
+printf bundle. Unification here means **matching key names and demo scenarios**, not the wire format.
 The iOS demo currently uses flat keys (`welcome`, `intro`, `with-var`, `items-count`) — and `with-var`
-isn't even a valid Android resource name. To unify:
+isn't even a valid Android resource name. To align:
 - Rename iOS demo keys to the set above (`home_title`, `home_subtitle`, `home_greeting`,
-  `cart_item_count`) in its `.strings`/`.stringsdict` and code.
-- Use the same published bundle → both demos show identical content and structure, demonstrating the
-  same scenarios per platform.
+  `cart_item_count`) so both demos show the same scenarios and structure per platform.
+- Each platform publishes its own bundle in its own format; only the key names and the on-screen story
+  are shared.
 
 ## Verification checklist (Phase 10 exit)
 
-- [ ] First launch: "(built-in)" strings → after "Check for updates", OTA values replace them.
-- [ ] `android:text="@string/…"` and `getString(R.string.…)` both show OTA values (AppCompat path).
-- [ ] Variable string renders with the runtime arg (zero-touch `getString(id, arg)`).
-- [ ] `Wordiy.t("home_greeting", "name" to …)` renders (advanced path).
-- [ ] Airplane mode + relaunch → cached translations still shown (offline).
-- [ ] EN ⇄ ع switch flips the UI instantly, RTL correct, no refetch.
+- [x] First launch: "(built-in)" strings → after "Check for updates", OTA values replace them.
+- [x] `android:text="@string/…"` and `getString(R.string.…)` both show OTA values (AppCompat path).
+- [x] Cold restart serves the cached OTA bundle (offline) and persists the selected locale.
+- [x] EN ⇄ ع switch flips the UI instantly, RTL correct, no refetch.
+- [ ] Variable string renders with the runtime arg (zero-touch `getString(id, arg)`) — Tier 2.
+- [ ] `Wordiy.t("home_greeting", userName)` renders (advanced, positional) — Tier 2.
+- [ ] Airplane mode + relaunch → cached translations still shown (offline) — explicit test.
 - [ ] Forced failure (bad key / no network) → `UpdateStatus.Failed`, no crash.
-- [ ] (later) Plural renders correct CLDR category once backend `{count}` export is live.
+- [ ] (later) Plural renders correct CLDR category once the backend category-map export is live.

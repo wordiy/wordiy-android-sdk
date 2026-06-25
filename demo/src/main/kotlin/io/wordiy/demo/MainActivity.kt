@@ -12,12 +12,17 @@ import io.wordiy.views.wrap
 import kotlinx.coroutines.launch
 
 /**
- * Tier 1 demo: zero-touch integration. The only SDK-specific line here is [attachBaseContext];
- * everything else uses ordinary Android APIs (`@string/...` in XML, `getString(...)` in code).
+ * Demo: zero-touch integration. The only SDK-specific line is [attachBaseContext]; everything else
+ * uses ordinary Android APIs that resolve OTA translations transparently:
+ *  - plain strings via `@string/...` (XML) and `getString(...)` (code)
+ *  - a variable via `getString(R.string.home_greeting, name)` (+ the advanced `Wordiy.t(...)`)
+ *  - a plural via `getQuantityString(R.plurals.cart_item_count, n, n)`
  */
 class MainActivity : AppCompatActivity() {
 
-    // The one line that makes getString / XML resolve OTA translations.
+    private var cartCount = 1
+
+    // The one line that makes getString / getQuantityString / XML resolve OTA translations.
     override fun attachBaseContext(newBase: Context) {
         super.attachBaseContext(Wordiy.wrap(newBase))
     }
@@ -27,8 +32,30 @@ class MainActivity : AppCompatActivity() {
         setContentView(R.layout.activity_main)
 
         val subtitle = findViewById<TextView>(R.id.subtitle)
+        val greeting = findViewById<TextView>(R.id.greeting)
+        val greetingAdvanced = findViewById<TextView>(R.id.greeting_advanced)
+        val cartCountView = findViewById<TextView>(R.id.cart_count)
         val status = findViewById<TextView>(R.id.status)
-        subtitle.text = getString(R.string.home_subtitle) // zero-touch: ordinary getString
+
+        // Programmatic strings: re-applied here and again whenever translations change.
+        fun render() {
+            subtitle.text = getString(R.string.home_subtitle)                  // plain, zero-touch
+            greeting.text = getString(R.string.home_greeting, USER_NAME)       // variable, zero-touch
+            greetingAdvanced.text =                                            // variable, advanced API
+                "via Wordiy.t(): " + Wordiy.t("home_greeting", USER_NAME)
+            cartCountView.text =                                               // plural, zero-touch
+                resources.getQuantityString(R.plurals.cart_item_count, cartCount, cartCount)
+        }
+        render()
+
+        findViewById<Button>(R.id.btn_minus).setOnClickListener {
+            if (cartCount > 0) cartCount--
+            render()
+        }
+        findViewById<Button>(R.id.btn_plus).setOnClickListener {
+            cartCount++
+            render()
+        }
 
         findViewById<Button>(R.id.btn_check).setOnClickListener {
             lifecycleScope.launch {
@@ -45,11 +72,11 @@ class MainActivity : AppCompatActivity() {
         findViewById<Button>(R.id.btn_en).setOnClickListener { switchTo("en") }
         findViewById<Button>(R.id.btn_ar).setOnClickListener { switchTo("ar") }
 
-        // Refresh visible strings after an OTA install (programmatic ones are re-set manually).
+        // Refresh after an OTA install: XML-bound views via retranslate(); programmatic ones re-set.
         lifecycleScope.launch {
             Wordiy.changes.collect {
                 Wordiy.retranslate(this@MainActivity)
-                subtitle.text = getString(R.string.home_subtitle)
+                render()
             }
         }
 
@@ -60,5 +87,9 @@ class MainActivity : AppCompatActivity() {
     private fun switchTo(tag: String) {
         Wordiy.setLocale(tag, persist = true)
         recreate()
+    }
+
+    private companion object {
+        const val USER_NAME = "Sami"
     }
 }

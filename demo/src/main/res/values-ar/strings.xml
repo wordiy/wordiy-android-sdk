@@ -1,9 +1,22 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- OTA-managed (Tier 1) — baseline Arabic, "(built-in)" so the OTA override is visible. -->
+    <!-- OTA-managed — baseline Arabic, "(built-in)" so the OTA override is visible. -->
     <string name="home_title">مرحبًا (مدمج)</string>
     <string name="home_subtitle">نص فرعي محلي من strings.xml</string>
     <string name="home_cta">متابعة (مدمج)</string>
+
+    <!-- OTA-managed: variable. -->
+    <string name="home_greeting">أهلاً %1$s (مدمج)</string>
+
+    <!-- OTA-managed: plural. Arabic CLDR cardinal set is {zero, one, two, few, many, other}. -->
+    <plurals name="cart_item_count">
+        <item quantity="zero">لا عناصر (مدمج)</item>
+        <item quantity="one">عنصر واحد (مدمج)</item>
+        <item quantity="two">عنصران (مدمج)</item>
+        <item quantity="few">%1$d عناصر (مدمج)</item>
+        <item quantity="many">%1$d عنصرًا (مدمج)</item>
+        <item quantity="other">%1$d عنصر (مدمج)</item>
+    </plurals>
 
     <!-- Demo chrome -->
     <string name="action_check_updates">تحقق من التحديثات</string>

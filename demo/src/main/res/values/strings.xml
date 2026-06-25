@@ -2,14 +2,25 @@
 <resources>
     <string name="app_name">Wordiy Demo</string>
 
-    <!-- OTA-managed (Tier 1). Baseline values say "(built-in)" so the OTA override is visible. -->
+    <!-- OTA-managed. Baseline values say "(built-in)" so the OTA override is visible. -->
     <string name="home_title">Welcome (built-in)</string>
     <string name="home_subtitle">Local subtitle from strings.xml</string>
     <string name="home_cta">Continue (built-in)</string>
+
+    <!-- OTA-managed: variable. Baseline printf uses the same %1$s as the OTA value. -->
+    <string name="home_greeting">Hi %1$s (built-in)</string>
+
+    <!-- OTA-managed: plural. English CLDR cardinal set is {one, other}. -->
+    <plurals name="cart_item_count">
+        <item quantity="one">%1$d item (built-in)</item>
+        <item quantity="other">%1$d items (built-in)</item>
+    </plurals>
 
     <!-- Demo chrome (not OTA-managed) -->
     <string name="action_check_updates">Check for updates</string>
     <string name="lang_english">English</string>
     <string name="lang_arabic">العربية</string>
+    <string name="cart_decrement">−</string>
+    <string name="cart_increment">+</string>
     <string name="status_idle">Tap “Check for updates” to fetch the latest translations.</string>
 </resources>
